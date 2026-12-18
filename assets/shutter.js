@@ -86,26 +86,30 @@
       <rect x="138" y="277" width="108" height="15" rx="4"/>
     </g>
     <g fill="#0b0907">
-      <!-- Feet in profile, one slipper on the rung and one toe extended. -->
-      <path d="M68 302C63 343 110 386 132 421L144 430L157 420C119 362 119 327 109 297Z"/>
-      <path d="M132 417Q140 430 115 435Q104 438 103 445Q105 451 154 448Q165 448 157 420C151 429 142 433 132 417Z"/>
-      <path d="M81 313C93 353 68 398 54 427L68 432C88 391 118 367 118 318Z"/>
-      <path d="M55 420Q51 435 26 446Q12 455 25 457Q42 458 60 447Q80 444 69 427Q58 439 43 437Z"/>
-      <path d="M46 434L54 444M130 431L135 439" stroke-width="2.4"/>
-      <!-- The long hem falls past the seat in a single curve. -->
-      <path d="M151 212C117 238 48 234 51 282C52 302 46 319 35 330C63 327 62 348 102 337C129 330 130 350 159 346C184 343 207 361 224 345C203 316 246 286 229 247Q225 236 210 214Z"/>
-      <path d="M165 223C134 251 61 238 71 291M95 265C112 259 164 261 186 241M131 277C122 292 133 314 111 329M165 333Q143 299 163 270M201 294Q195 331 205 341" fill="none" stroke-width="2.5"/>
+      <!-- Far leg tucked onto the ladder, near leg extended. -->
+      <path d="M154 219L79 249Q56 257 63 280L108 385L109 396L145 390L141 376L124 296L199 274Z"/>
+      <path d="M108 390L142 383L152 423L159 439L159 448H89Q83 441 92 435L110 424L117 412Z"/>
+      <path d="M88 440H157M113 400L126 397M116 408L129 405M114 417L124 416M107 425L113 431M99 371L139 364" stroke-width="2.6"/>
+      <path d="M146 209Q141 220 119 224L56 237Q30 244 31 271L23 370L19 380L56 394L65 380L94 293L184 291Q236 290 227 253L212 215Z"/>
+      <path d="M136 232Q123 248 91 252L63 259M50 269L74 281M88 284L69 301M35 350L57 365M24 368L62 382M194 233Q194 251 216 254" stroke-width="2.7" fill="none"/>
+      <path d="M103 243L158 235L162 270L111 280ZM105 254L134 256L159 246" fill="#19150e" stroke-width="3.1"/>
+      <path d="M132 259L134 267" stroke-width="4.5"/>
+      <path d="M23 382L54 394L40 438L34 449L-17 466Q-30 466 -28 455Q-27 448 -12 442L11 420Z"/>
+      <path d="M-28 458Q-18 461 40 439M17 395L30 401M15 405L26 410M10 414L21 420M0 431L9 436M37 432L44 411" stroke-width="2.8"/>
     </g>
     <g id="zq-upper" fill="#0b0907">
       <path id="zq-far-arm"/>
       <path d="M151 100Q165 130 143 143L178 165L203 134Q177 127 182 88Z"/>
-      <path d="M151 135Q146 154 135 167Q128 179 140 189Q152 198 152 218Q183 225 212 219C201 196 230 164 209 138L189 126Q173 146 151 135Z"/>
-      <path d="M151 208Q180 217 210 211M150 191L164 206" fill="none" stroke-width="2.6"/>
+      <!-- A field vest over a rolled-sleeve tee. -->
+      <path d="M153 127L178 140L193 119L213 132Q227 143 220 180L225 219L218 230L138 224L141 192Q126 176 143 155Z" fill="#211a0f"/>
+      <path d="M150 132L157 146L163 126L190 115L200 127L169 157L154 147L145 210M139 215L224 221" stroke-width="3.2"/>
+      <path d="M158 177L188 174L192 209L159 211ZM159 188L174 191L189 185M200 171L219 169L222 207L203 208ZM202 181L221 179" stroke-width="3"/>
+      <path d="M193 169Q214 154 204 138M176 192V198" fill="none" stroke-width="3"/>
       <path id="zq-strap" fill="none" stroke-width="2.2"/>
       <g id="zq-head">
         <g id="zq-pony">
-          <path d="M186 55C216 15 254 55 260 87C267 114 292 125 321 109C297 147 258 139 237 113C214 85 221 57 194 70Z"/>
-          <path d="M207 52C244 46 233 123 297 124M204 69C218 77 213 109 246 131M264 78Q276 113 301 104" fill="none" stroke-width="2.4"/>
+          <path d="M186 55C216 15 254 55 260 87C274 130 302 127 332 103C311 146 260 152 237 113C214 85 221 57 194 70Z"/>
+          <path d="M207 52C244 46 233 123 297 124M204 69C218 77 213 109 246 131M253 71Q276 113 301 104" fill="none" stroke-width="2.4"/>
           <path d="M186 44Q203 45 203 66L194 69Z" fill="currentColor"/>
         </g>
         <!-- Profile, bangs and hoop earring -->
@@ -113,7 +117,11 @@
         <path d="M128 80L136 78M127 86Q131 89 136 85M124 105L130 104" stroke-width="2.1"/>
         <path d="M117 76C112 38 160 17 189 47Q214 72 182 106Q169 104 163 94C177 79 159 74 154 89Q143 84 139 65Q130 76 117 76Z"/>
         <path d="M123 67Q128 51 144 47M156 57Q162 69 177 75M185 88Q194 76 191 64M148 73Q151 85 146 95" fill="none" stroke-width="1.9"/>
-        <path d="M160 94v8" stroke-width="2"/><circle cx="160" cy="104" r="2.6" fill="currentColor"/>
+        <ellipse cx="162" cy="100" rx="5" ry="7" stroke-width="2.8" fill="none"/>
+        <!-- Backwards cap, ponytail through the opening. -->
+        <path d="M113 66Q110 24 157 21Q194 21 202 56L235 51Q238 59 211 65L187 69Q155 55 113 66Z" fill="#16120e"/>
+        <path d="M115 58Q147 47 189 61M157 22Q136 30 133 54M188 68L192 54L201 55" fill="none" stroke-width="2.7"/>
+        <path d="M123 41L129 40" stroke-width="4"/>
         <!-- Camera seen from the side -->
         <path d="M81 74L87 65H96L99 58H113L116 65H123V105H83Z"/>
         <path d="M90 68H119M99 76H110M103 59V56" stroke-width="2"/>
@@ -130,7 +138,7 @@
       </g>
       <path id="zq-sleeve"/>
       <path id="zq-cuff" stroke-width="2"/>
-      <path d="M157 149Q156 165 172 171" fill="none" stroke-width="2"/>
+      <path d="M165 149L176 171M157 151L168 174" fill="none" stroke-width="3"/>
     </g>
   </svg>
   <div class="exposure" aria-hidden="true"></div>
