@@ -30,8 +30,14 @@
   window.addEventListener('pagehide',()=>{ring.pause();ring.currentTime=0;});
   if (motion.matches || location.hash) {enter();return;}
   // Start on the user's gesture. The three shutter releases peak at 0.87s, 2.75s and 4.63s.
-  clicks=new Audio('assets/shutter.mp3?v=crisp');
+  // Canon EOS R10 by justamudkip (CC0), edited for the three flashes: https://freesound.org/s/853598/
+  clicks=new Audio('assets/shutter.mp3?v=r10');
   clicks.preload='auto';
+  clicks.addEventListener('playing',()=>{
+    // A late download should skip missed clicks instead of replaying the intro.
+    const elapsed=(performance.now()-shotStart)/1000;
+    if (elapsed-clicks.currentTime>.5) clicks.currentTime=Math.min(elapsed,clicks.duration);
+  },{signal});
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden) clicks.pause();
     else if (shotStart!==undefined) {
@@ -208,6 +214,10 @@
   function tick(now){
     start??=now;
     const t=(now-start)/1000;
+    // Follow the actual shutter playback clock. Keep animating if audio is unavailable or over.
+    if (shotStart!==undefined && !clicks.paused && clicks.readyState>=3 && clicks.currentTime>0) {
+      shotStart=now-clicks.currentTime*1000;
+    }
     const elapsed=shotStart===undefined?0:Math.max(0,(now-shotStart)/1000);
     // Each exposure has a short rise, a readable pause and a slow fade.
     const interval=1.88;
