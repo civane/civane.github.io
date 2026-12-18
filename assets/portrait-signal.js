@@ -57,7 +57,7 @@
     toggle.title = enabled ? 'Pause audio' : 'Play audio';
     toggle.setAttribute('aria-label', toggle.title);
     toggle.dataset.playing = String(enabled);
-    if (!enabled || !onPage || document.hidden || document.querySelector('.dream-screen[open]')) {
+    if (!enabled || !onPage || document.hidden) {
       music.pause();
       return;
     }
@@ -88,7 +88,6 @@
   });
   window.addEventListener('pagehide', () => { onPage = false; syncSound(); });
   window.addEventListener('pageshow', () => { onPage = true; syncSound(); });
-  document.body.addEventListener('dream-change', syncSound);
 
   answer.addEventListener('click', () => {
     if (answer.hidden) return;

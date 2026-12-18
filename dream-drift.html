@@ -48,9 +48,15 @@ body:not(.exploring) #resume-drift {display:none}
 }
 const entryWait=setTimeout(()=>showEntryHelp('The lake is taking longer to open.'),12000);
 document.getElementById('entry-retry').onclick=()=>location.reload();
-document.getElementById('entry-home').onclick=event=>{
- if(window.frameElement?.returnToPortfolio){event.preventDefault();window.frameElement.returnToPortfolio();}
-};
+// Embedded visits share the homepage soundtrack, including its pause state.
+if (window.parent !== window) {
+ for (const id of ['entry-home','worldLabel','return-home']) {
+  document.getElementById(id).addEventListener('click',event=>{
+   event.preventDefault();
+   window.parent.postMessage('return-to-portfolio',location.protocol==='file:' ? '*' : location.origin);
+  });
+ }
+}
 const welcomeFinished = new Promise(resolve => setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 750 : 3150));</script>
 <!-- Three.js r160.1 / MIT, embedded for a fully offline single-file scene. -->
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -71,7 +77,7 @@ const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seedParam=new URLSearchParams(location.search).get('seed');
 const voyageSeed=seedParam!==null?(Number(seedParam)>>>0):crypto.getRandomValues(new Uint32Array(1))[0];
-let memoryNotes,renderer,scene,camera,nav,lake,sky,city,towers,boats,lanterns,mist,composer,stars,conversation,dipa,quarter,gallery,ready=false,environmentPaused=false,lowQuality=false,clock=0,last=0,travel=0,galleryBlend=0;
+let memoryNotes,renderer,scene,camera,nav,lake,sky,city,towers,boats,lanterns,mist,composer,stars,dipa,quarter,gallery,ready=false,environmentPaused=false,lowQuality=false,clock=0,last=0,travel=0,galleryBlend=0;
 
 const geometry={box:new THREE.BoxGeometry(1,1,1),sphere:new THREE.SphereGeometry(1,16,12),cylinder:new THREE.CylinderGeometry(1,1,1,12)};
 const materialCache=new Map();function mat(color,extra={}){const key=color+JSON.stringify(extra);if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.1,...extra}));return materialCache.get(key);}
@@ -295,41 +301,6 @@ function initHandwriting(){const glyphs={
  d:{w:46,p:['M 32 57 C 21 44 6 56 5 71 C 2 88 17 90 27 75 C 36 58 46 23 39 21 C 32 19 26 78 33 85 C 37 88 43 80 45 77']}
  };const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('role','img');svg.setAttribute('aria-label','to be continued');let x=12,total=0;for(const char of 'to be continued'){if(char===' '){x+=25;continue;}const glyph=glyphs[char];for(const d of glyph.p){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('transform',`translate(${x},${Math.sin(x*.04)*1.5})`);path.setAttribute('fill','none');path.setAttribute('stroke','#f3eee4');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);handwriting.push({path});}x+=glyph.w;}let signatureX=(x+12)/2-27;for(const char of 'civ'){const glyph=glyphs[char];for(const d of glyph.p){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('transform',`translate(${signatureX},110) scale(.55)`);path.setAttribute('fill','none');path.setAttribute('stroke','#dfc18a');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');path.dataset.signature='true';svg.appendChild(path);handwriting.push({path,signature:true});}signatureX+=glyph.w*.55;}svg.setAttribute('aria-label','to be continued — civ');svg.setAttribute('viewBox',`0 0 ${x+12} 180`);svg.style.cssText='width:min(660px,82vw);height:auto;overflow:visible';$('return-home').replaceChildren(svg);let signatureTotal=0;for(const item of handwriting){item.length=item.path.getTotalLength();item.start=item.signature?signatureTotal:total;if(item.signature)signatureTotal+=item.length;else total+=item.length;item.path.style.strokeDasharray=String(item.length+1);item.path.style.strokeDashoffset=String(item.length+1);}handwriting.total=total;handwriting.signatureTotal=signatureTotal;}
 function writeEnding(t){const amount=clamp((t-119.3)/2.8,0,1)*handwriting.total;for(const item of handwriting){const ink=clamp((item.signature?clamp((t-122.2)/.7,0,1)*handwriting.signatureTotal:amount)-item.start,0,item.length);item.path.style.visibility=ink>0?"visible":"hidden";item.path.style.strokeDashoffset=String(item.length-ink);}}
-
-// An original, quiet nocturne: singing upper voice over a gentle broken-chord accompaniment.
-// Piano strings, soft hammer envelopes and room response are generated locally.
-class NaturalAmbience {
- constructor(){this.context=null;this.step=0;this.nextNoteAt=0;this.notesPlayed=0;this.phrases=[
- {ch:[45,52,61,64,59,64],mel:[76,73,71]}, {ch:[42,49,57,61,56,61],mel:[73,69,68]},
- {ch:[38,45,54,57,52,57],mel:[69,73,76]}, {ch:[40,47,56,62,59,56],mel:[75,71,68]},
- {ch:[37,44,52,56,59,56],mel:[71,73,76]}, {ch:[42,49,57,61,64,61],mel:[78,76,73]},
- {ch:[35,42,50,54,57,54],mel:[74,73,71]}, {ch:[40,47,56,62,59,56],mel:[68,71,null]},
- {ch:[45,52,61,64,59,64],mel:[73,76,80]}, {ch:[42,49,57,61,56,61],mel:[78,76,73]},
- {ch:[38,45,54,57,61,57],mel:[74,73,69]}, {ch:[40,47,56,62,59,56],mel:[71,69,68]},
- {ch:[37,44,52,56,59,56],mel:[68,71,73]}, {ch:[38,45,54,57,61,57],mel:[74,73,69]},
- {ch:[40,47,56,62,59,56],mel:[71,68,71]}, {ch:[45,52,61,64,59,64],mel:[73,null,null]}];}
- start(){
-  if(this.context)return;
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio)return;
-  this.context=window.frameElement?.pianoContext || new Audio();
-  this.build();
-  const resume=()=>{if(!document.hidden && this.context.state!=='closed')this.context.resume().catch(()=>{});};
-  resume();
-  // A directly opened scene may need its first gesture to unlock audio.
-  window.addEventListener('pointerup',resume);
-  window.addEventListener('keydown',resume);
-  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden)this.context.suspend().catch(()=>{});else resume();
-  });
-  this.nextNoteAt=this.context.currentTime+.03;
-  this.timer=setInterval(()=>this.update(),65);
-  this.update();
- }
- build(){const c=this.context;this.master=c.createGain();this.master.gain.value=0;this.master.connect(c.destination);this.piano=c.createGain();this.piano.gain.value=.42;this.piano.connect(this.master);this.pianoInput=c.createGain();const felt=c.createBiquadFilter();felt.type='lowpass';felt.frequency.value=2400;this.pianoInput.connect(felt).connect(this.piano);const reverb=c.createConvolver(),rand=random(98473),impulse=c.createBuffer(2,c.sampleRate*2.8,c.sampleRate);for(let ch=0;ch<2;ch++){const a=impulse.getChannelData(ch);let previous=0;for(let i=0;i<a.length;i++){previous=previous*.6+(rand()*2-1)*.4;a[i]=previous*Math.pow(1-i/a.length,3)*.2;}}reverb.buffer=impulse;const wet=c.createGain();wet.gain.value=.24;felt.connect(reverb).connect(wet).connect(this.piano);}
- playPianoNote(midi,velocity,at){const c=this.context,f=440*Math.pow(2,(midi-69)/12),pan=c.createStereoPanner();pan.pan.value=clamp((midi-60)/80,-.25,.25);pan.connect(this.pianoInput);const sustain=midi<60?1.22:1;const partials=[[1,.82,4.6],[1.0012,.18,4.3],[2.0008,.26,2.7],[3.003,.10,1.6],[4.009,.035,.85]];let voices=partials.length;for(const [ratio,strength,decay]of partials){const osc=c.createOscillator(),gain=c.createGain();osc.frequency.value=f*ratio;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(velocity*strength,at+.012);gain.gain.exponentialRampToValueAtTime(Math.max(.00002,velocity*strength*.12),at+.65*sustain);gain.gain.exponentialRampToValueAtTime(.00001,at+decay*sustain);osc.connect(gain).connect(pan);osc.start(at);osc.stop(at+decay*sustain+.06);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--voices===0)pan.disconnect();};}this.notesPlayed++;}
- update(){if(this.context.state!=='running'||document.hidden)return;const elapsed=nav?.elapsed||0,c=this.context,end=1-THREE.MathUtils.smoothstep(elapsed,124,128);this.master.gain.setTargetAtTime(.56*end,c.currentTime,.25);if(elapsed>=126||this.nextNoteAt>c.currentTime+.12)return;const beat=this.step%6,bar=Math.floor(this.step/6)%this.phrases.length,phrase=this.phrases[bar],at=Math.max(c.currentTime+.01,this.nextNoteAt);this.playPianoNote(phrase.ch[beat],beat===0?.033:.023,at);if(beat%2===0&&phrase.mel[beat/2]!=null){const expression=1+.09*Math.sin(bar*.7+beat*.5);this.playPianoNote(phrase.mel[beat/2],.078*expression,at+.025);}const breath=(bar===7||bar===15)&&beat===5?.7:0;this.nextNoteAt=at+.61*(1+.05*Math.sin(this.step*.7))+(beat===5?.12:0)+breath;this.step++;}
-}
 
 function makePhotoLayout(seed){const rand=random(seed^84315),names=['Blue hour','Amber light','Rose & rust','Soft silver'];const slots=[[-3.2,0],[3.3,-9],[-7.2,-5],[7.5,-2],[-10,-11],[10.1,-14],[-7.1,-16],[7.1,-18],[-10.2,1.7]];const layout=[];
  names.forEach((palette,k)=>{const photos=GALLERY_PHOTOS.filter(p=>p.palette===palette).slice();for(let i=photos.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[photos[i],photos[j]]=[photos[j],photos[i]];}
@@ -950,11 +921,6 @@ const pointNavigation=new PointNavigation();
 function frame(now){if(!ready)return;const dt=document.hidden?0:Math.min((now-last)/1000||.016,.05);last=now;if(!environmentPaused){clock+=dt;pointNavigation.update(dt);stars.update(clock);lake.update(clock);towers.update(clock);boats.forEach(b=>b.update(clock));lanterns.update(clock);mist.update(clock);dipa.update(clock,pointNavigation.mode==='explore' && pointNavigation.currentStop.kind==='cat');gallery.update(clock);pointNavigation.mark();}lake.renderReflection();composer.render();requestAnimationFrame(frame);}
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
-for(const link of [$('worldLabel'),$('return-home')])link.addEventListener('click',event=>{
- if(window.frameElement?.returnToPortfolio){event.preventDefault();window.frameElement.returnToPortfolio();}
-});
-conversation=new NaturalAmbience();
-try{conversation.start();}catch(e){console.warn('Piano unavailable',e);}
 $('world').addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;$('loader').classList.remove('done');clearTimeout(entryWait);showEntryHelp('The scene was interrupted. Try again to return to the lake.')});initHandwriting();init();
 </script>
 <!-- The first lake frame can run while the embedded gallery photographs arrive. -->

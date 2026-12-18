@@ -71,7 +71,7 @@
 </style>
 <link rel="stylesheet" href="assets/shutter.css">
 <script defer src="assets/shutter.js?v=crisp"></script>
-<script defer src="assets/portrait-signal.js?v=hello-world"></script>
+<script defer src="assets/portrait-signal.js?v=shared-music"></script>
 <link rel="stylesheet" href="assets/selected-work.css?v=mobile-imaging"><script defer src="assets/selected-work.js?v=sea-mem"></script>
 
 <style>
@@ -634,13 +634,13 @@ footer{background:linear-gradient(135deg,#120d05,#4c3715)!important;color:#f2ead
     history.replaceState(history.state, '', url);
     window.addEventListener('pageshow', () => requestAnimationFrame(() => portrait.focus({preventScroll:true})), {once:true});
   }
-  let dialog, audio;
+  const sound = document.getElementById('call-sound');
+  const soundHome = sound.parentElement;
+  let dialog;
   function leaveDream() {
+    soundHome.append(sound);
     dialog?.remove();
     dialog = null;
-    document.body.dispatchEvent(new Event('dream-change'));
-    if (audio && audio.state !== 'closed') audio.close().catch(()=>{});
-    audio = null;
     blackout.classList.remove('leaving');
     portrait.focus({preventScroll:true});
   }
@@ -648,34 +648,30 @@ footer{background:linear-gradient(135deg,#120d05,#4c3715)!important;color:#f2ead
     if (dialog) return;
     const frame = document.createElement('iframe');
     frame.title = 'My World Model';
-    frame.src = portrait.href;
-    frame.allow = 'autoplay';
-    // Unlock the same audio context that will play the score, during the portrait click.
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (Audio) {
-      audio = new Audio();
-      audio.resume().catch(()=>{});
-      frame.pianoContext = audio;
-    }
-    frame.returnToPortfolio = () => history.back();
+    frame.src = portrait.href + '&v=shared-music';
     dialog = document.createElement('dialog');
     dialog.className = 'dream-screen';
     dialog.setAttribute('aria-label',frame.title);
     dialog.addEventListener('cancel', e => {e.preventDefault();history.back();});
-    dialog.append(frame);
+    // Keep the original player running and share its controls with the scene.
+    dialog.append(frame, sound);
     document.body.append(dialog);
     blackout.classList.add('leaving');
     dialog.showModal();
-    document.body.dispatchEvent(new Event('dream-change'));
     frame.focus();
   }
   portrait.addEventListener('click', event => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (!portrait.hasAttribute('href') || dialog || blackout.classList.contains('leaving')) return;
-    if (location.protocol === 'file:') {location.assign(portrait.href);return;}
-    history.pushState({dreamOpen:true},'',portrait.href);
+    history.pushState({dreamOpen:true},'',location.protocol === 'file:' ? '#dream' : portrait.href);
     showDream();
+  });
+  window.addEventListener('message', event => {
+    if (!dialog || event.source !== dialog.querySelector('iframe').contentWindow) return;
+    // Local file frames can have an opaque origin even when loaded from this folder.
+    if (location.protocol !== 'file:' && event.origin !== location.origin) return;
+    if (event.data === 'return-to-portfolio') history.back();
   });
   window.addEventListener('popstate',()=>{if(history.state?.dreamOpen)showDream();else if(dialog)leaveDream();});
   window.addEventListener('pagehide',()=>{if(dialog)leaveDream();});
