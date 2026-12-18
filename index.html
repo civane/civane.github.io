@@ -66,10 +66,12 @@
 }
 </style>
 <style>
-#static-hero-portrait .portrait-signal { position:absolute; inset:12.9% 14.3% 14.6%; width:71.4%; height:72.5%; border-radius:50%; image-rendering:pixelated; pointer-events:none; }
-@media(prefers-reduced-motion:reduce) { .portrait-signal { display:none; } }
+#static-hero-portrait .portrait-signal { position:absolute; inset:12.4% 13.7% 14.1%; width:72.6%; height:73.5%; border-radius:50%; image-rendering:pixelated; pointer-events:none; }
+
 </style>
-<script defer src="assets/portrait-signal.js?v=hanging-call"></script>
+<link rel="stylesheet" href="assets/shutter.css">
+<script defer src="assets/shutter.js?v=crisp"></script>
+<script defer src="assets/portrait-signal.js?v=hello-world"></script>
 <link rel="stylesheet" href="assets/selected-work.css?v=mobile-imaging"><script defer src="assets/selected-work.js?v=sea-mem"></script>
 
 <style>
@@ -103,8 +105,17 @@
 @media(prefers-reduced-motion:reduce){#door-answer{animation:none}}
 #door-answer[hidden],body:not(.is-revealed) #door-answer {display:none}
 .hero #static-hero-portrait[aria-disabled="true"] {cursor:default}
-#static-hero-portrait .portrait-signal {display:block;opacity:.99;transition:opacity 1.65s ease-in-out}
-#static-hero-portrait .portrait-signal.answered {opacity:0}
+#static-hero-portrait .portrait-signal {opacity:0}
+body.is-revealed #static-hero-portrait .portrait-signal:not(.answered) {opacity:1}
+#static-hero-portrait .portrait-signal.answered {transition:opacity 1.65s ease-in-out}
+#call-sound {
+  position:fixed;bottom:18px;right:18px;z-index:15;cursor:pointer;
+  width:42px;height:42px;padding:10px;border-radius:50%;
+  color:#ebc680;background:#100d09dc;border:1px solid #eac58360;
+}
+#call-sound svg {display:block;width:100%;height:100%}
+#call-sound[data-playing="true"] .off, #call-sound[data-playing="false"] .on {display:none}
+#call-sound:hover, #call-sound:focus-visible {border-color:currentColor}
 @media(prefers-reduced-motion:reduce){#door-blackout.leaving,#static-hero-portrait .portrait-signal{transition:none}}
 </style>
 </head><body><main>
@@ -131,7 +142,9 @@
   <circle cx="51" cy="189" r="1.6"/><circle cx="59" cy="190" r="1.45"/><circle cx="46" cy="195" r="1.55"/><circle cx="54" cy="196" r="1.85"/><circle cx="62" cy="198" r="1.55"/><circle cx="49" cy="203" r="1.5"/><circle cx="57" cy="204" r="1.65"/>
  </g>
  </g>
-</svg></button><audio id="call-ring" src="assets/incoming-call.wav?v=soft-double-ring" loop preload="auto" aria-hidden="true"></audio><div class="scroll-indicator">SCROLL <i></i></div></section>
+</svg></button><audio id="call-ring" src="assets/incoming-call.wav?v=soft-double-ring" preload="auto" aria-hidden="true"></audio>
+<audio id="call-audio" src="assets/hello-world.mp3" preload="metadata"></audio>
+<div class="scroll-indicator">SCROLL <i></i></div></section>
 <section class="manifesto" id="profile" aria-labelledby="profile-label">
 <p class="section-kicker" id="profile-label">01 / PROFILE</p>
 <div id="journey" class="note-pages">
@@ -158,6 +171,13 @@
 <li><button class="work-row" type="button" aria-haspopup="dialog" data-detail="macro-deblurring-detail"><span class="work-no" aria-hidden="true">05</span><span class="work-name">Macro Deblurring</span><span class="work-kind">Mobile NPU</span><span aria-hidden="true" class="work-plus">+</span></button></li>
 <li><button class="work-row" type="button" aria-haspopup="dialog" data-image="assets/正在施工2.png" data-summary-en="A place for curious work that is still taking shape."><span class="work-no" aria-hidden="true">06</span><span class="work-name">More in progress</span><span class="work-kind">Experiment</span><span aria-hidden="true" class="work-plus">+</span></button></li>
 </ol></div></section><footer><p><span class="footer-intro">This is how GPT evaluates me:</span> A curious mind that rarely stops asking why. Someone who enjoys exploring the unknown, challenging conventional thinking, and imagining possibilities beyond what already exists. Equally fascinated by technology, creativity, and how the world evolves. Driven not only by the desire to solve problems, but also by the desire to discover which problems are worth solving. A natural explorer, an independent thinker, and a creator at heart.</p><a href="mailto:civaneeeeee@gmail.com">civaneeeeee@gmail.com ↗</a><div><a href="https://github.com/civane" target="_blank">GITHUB</a><a href="https://www.linkedin.com/in/%E8%A5%BF%E5%AD%90-%E9%82%B1%E5%BC%A0-b48540321/" target="_blank">LINKEDIN</a></div></footer></main>
+<button id="call-sound" type="button" hidden aria-label="Pause audio">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9H7L12 5V19L7 15H3Z"/>
+    <path class="on" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/>
+    <path class="off" d="M16 10L21 15M21 10L16 15"/>
+  </svg>
+</button>
 <dialog id="work-detail" aria-labelledby="detail-title">
   <form method="dialog"><button class="detail-close" type="submit" autofocus>Close ×</button></form>
   <header>
@@ -324,39 +344,10 @@ footer{background:linear-gradient(135deg,#070a0b,#11191b)!important;color:#e0e0d
 @keyframes openingLight{0%{background-size:100% 100%;opacity:1}62%{background:radial-gradient(ellipse 30% 46% at 50% 47%,#fff8e2 0%,#cdc8b4 7%,rgba(120,148,157,.28) 26%,rgba(4,7,8,.86) 60%,#020304 100%);opacity:1}100%{background:radial-gradient(ellipse 75% 115% at 50% 47%,rgba(238,230,205,.14),rgba(33,55,62,.09) 34%,rgba(3,5,6,.58) 72%,#020304 100%);opacity:1}}@keyframes openingFade{to{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){body:before{display:none}}
 </style>
 
-<!-- INTERACTIVE GOLDEN OPENING -->
+<!-- Golden palette -->
 <style>
 :root{--ink:#050403;--cream:#f2eee5;--lime:#c99a52;--peach:#e8c47c;--muted:#aaa294}
-html:has(body:not(.is-revealed)) { scroll-behavior:auto; }
-body{background:#050403;color:var(--cream);--spot-x:50%;--spot-y:48%}
-body::before {
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:9998;
-  background:radial-gradient(circle 20vmax at var(--spot-x) var(--spot-y),rgba(5,4,3,.18),rgba(5,4,3,.32) 24%,rgba(5,4,3,.64) 52%,rgba(5,4,3,.9) 77%,#000);
-}
-#golden-spotlight {
-  position:fixed;
-  z-index:9999;
-  left:var(--spot-x);
-  top:var(--spot-y);
-  transform:translate(-50%,-50%);
-  width:58vmax;
-  height:58vmax;
-  background:radial-gradient(circle,rgba(255,251,224,.97),rgba(242,208,130,.86) 4%,rgba(201,154,82,.52) 14%,rgba(92,64,23,.14) 31%,transparent 63%);
-}
-body::before, #golden-spotlight {
-  pointer-events:none;
-  transition:opacity 1.4s ease-out, visibility 0s linear 1.4s;
-}
-body.is-revealed::before, body.is-revealed #golden-spotlight {
-  opacity:0;
-  visibility:hidden;
-}
-
-body:after{content:"CLICK ANYWHERE TO ENTER";position:fixed;z-index:10000;left:50%;bottom:7vh;transform:translateX(-50%);pointer-events:none;color:rgba(241,224,185,.8);font:500 10px/1 "DM Mono",monospace;letter-spacing:.22em;white-space:nowrap;text-shadow:0 1px 12px #000}
-body.is-revealed:after{animation:hintOut .55s .15s both}
+body{background:#050403;color:var(--cream)}
 .hero{background:radial-gradient(ellipse 64% 90% at 78% 42%,rgba(113,78,29,.34),transparent 62%),radial-gradient(circle at 30% 85%,rgba(201,154,82,.12),transparent 38%),#050403!important}
 .hero:after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),radial-gradient(circle at 62% 37%,rgba(201,154,82,.13),transparent 24%)!important;mix-blend-mode:screen;opacity:.5}.hero:before{background:radial-gradient(circle,rgba(201,154,82,.16),rgba(201,154,82,0) 68%)!important;filter:blur(12px)!important}
 .grain{opacity:.15!important;mix-blend-mode:screen}.topbar{background:linear-gradient(180deg,rgba(5,4,3,.86),transparent);border-bottom-color:rgba(232,196,124,.17)}
@@ -367,65 +358,12 @@ body.is-revealed:after{animation:hintOut .55s .15s both}
 .journey{background:linear-gradient(115deg,#070604,#151108 60%,#050403)!important}.journey:before{background:linear-gradient(90deg,transparent 49.5%,rgba(201,154,82,.12) 50%,transparent 50.5%),radial-gradient(circle at 80% 15%,rgba(201,154,82,.14),transparent 28%)}.timeline{border-color:rgba(201,154,82,.24)}.timeline-card{border-color:rgba(201,154,82,.24)}.index,.year{color:#c99a52}.timeline-card h4{color:#d8d0c3}.timeline-card p:last-child{color:#9f978a}
 .work{background:#050403!important}.work-entry{background:#0c0905!important;border-color:rgba(201,154,82,.4)}.work-entry:hover{background:#191309!important}.work-entry:before{background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(201,154,82,.22),transparent 38%)}.work-entry .entry-label,.work-entry .entry-arrow{color:#c99a52!important}.work-entry h2{color:#eee9dd;text-shadow:0 0 28px rgba(201,154,82,.12)}
 footer{background:linear-gradient(135deg,#120d05,#4c3715)!important;color:#f2ead9}footer>a{border-color:#c99a52}footer div{color:#e2d6be}
-@keyframes hintOut{to{opacity:0;transform:translate(-50%,12px)}}@media(max-width:700px){body:after{font-size:8px;bottom:9vh}}@media(prefers-reduced-motion:reduce){body:before,body.is-revealed:before{display:none}body:after{display:none}}
-</style>
-<script>
-(()=>{const root=document.body;if(root.dataset.goldIntro)return;root.dataset.goldIntro='1';const move=e=>{const p=e.touches?e.touches[0]:e;root.style.setProperty('--spot-x',p.clientX+'px');root.style.setProperty('--spot-y',p.clientY+'px')};window.addEventListener('pointermove',move,{passive:true});window.addEventListener('touchmove',move,{passive:true});const ring=document.getElementById('call-ring');
-function playIncomingCall(event){
-  if(!event?.isTrusted || root.dataset.dreamReturn || ring.dataset.status) return;
-  ring.dataset.status='ringing';
-  ring.play().catch(()=>{if(ring.dataset.status==='ringing')delete ring.dataset.status;});
-}
-window.addEventListener('pagehide',()=>{ring.pause();ring.currentTime=0;});
-function reveal(event) {
-  if (root.classList.contains('is-revealed')) return;
-  playIncomingCall(event);
-  root.classList.add('is-revealed');
-  root.dataset.enteredPortrait='1';
-  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-  window.scrollTo({top:0, left:0, behavior:'instant'});
-  root.dispatchEvent(new Event('portrait-enter'));
-  document.getElementById('door-answer').focus({preventScroll:true});
-  window.removeEventListener('pointermove', move);
-  window.removeEventListener('touchmove', move);
-}
-document.addEventListener('click', event => {
-  if (root.classList.contains('is-revealed')) return;
-  event.preventDefault();
-  event.stopPropagation();
-  reveal(event);
-}, {once:true, capture:true});
-document.addEventListener('keydown',e=>{if(!root.classList.contains('is-revealed') && (e.key==='Enter'||e.key===' ')){e.preventDefault();reveal(e)}})})();
-</script>
-
-<!-- FIX: SINGLE CLEAN GOLDEN SPOTLIGHT -->
-<style>
-
-body:after{animation:none!important;opacity:1!important;visibility:visible!important}
-body.is-revealed:after{animation:hintOut .55s .15s both!important}
 .hero{background:#000!important}.hero:before{background:radial-gradient(circle,rgba(201,154,82,.11),rgba(201,154,82,0) 68%)!important}.hero:after{opacity:.34!important}.grain{opacity:.11!important}
 #framed-scene-v2{filter:contrast(1.02) saturate(.94) brightness(.88)!important;mix-blend-mode:normal!important;opacity:.92!important}
 .manifesto{background:#0b0b09!important}.journey{background:#151512!important}.work{background:#080807!important}.work-entry{background:#151511!important}.work-entry:hover{background:#1e1d17!important}.stamp{background:#181710!important}
 </style>
 
-<!-- ROBUST MOUSE SPOTLIGHT + UNFILTERED AVATAR -->
-<style>
-
-body:after{z-index:10000!important}
-
-body.is-revealed:after{animation:hintOut .8s .35s both!important}
-#framed-scene-v2{filter:none!important;mix-blend-mode:normal!important;opacity:1!important}
-@media(prefers-reduced-motion:reduce){#golden-spotlight{display:none}}
-</style>
-<div id="golden-spotlight" aria-hidden="true"></div>
-
-<!-- FIX: RELEASE BLACK STAGE AFTER CLICK -->
-<style>
-
-body:after{transition:opacity .8s ease,visibility 0s linear .8s!important}
-
-body.is-revealed:after{animation:none!important;opacity:0!important;visibility:hidden!important}
-</style>
+<style>#framed-scene-v2{filter:none!important;mix-blend-mode:normal!important;opacity:1!important}</style>
 <style>.journey:before{background:radial-gradient(circle at 80% 15%,rgba(201,154,82,.14),transparent 28%)!important}</style>
 
 <!-- ORBIT TIMELINE JOURNEY -->
@@ -459,7 +397,7 @@ body.is-revealed:after{animation:none!important;opacity:0!important;visibility:h
 .timeline-card:nth-child(2):after{top:42px!important}.timeline-card:hover:after{opacity:.9!important;filter:blur(4px)!important}.timeline:has(.timeline-card:hover) .timeline-card:not(:hover):after{opacity:.24!important}
 .timeline-card:before{box-shadow:0 0 0 5px #090806,0 0 0 6px rgba(232,196,124,.55),0 0 22px rgba(232,196,124,.76)!important}.orbit-label{margin-bottom:30px!important}
 
-body.is-revealed:after{opacity:0!important;visibility:hidden!important}
+
 </style>
 
 <!-- DIAGONAL NODE BEAMS + FADE INTRO SPOT -->
@@ -700,6 +638,7 @@ body.is-revealed:after{opacity:0!important;visibility:hidden!important}
   function leaveDream() {
     dialog?.remove();
     dialog = null;
+    document.body.dispatchEvent(new Event('dream-change'));
     if (audio && audio.state !== 'closed') audio.close().catch(()=>{});
     audio = null;
     blackout.classList.remove('leaving');
@@ -727,6 +666,7 @@ body.is-revealed:after{opacity:0!important;visibility:hidden!important}
     document.body.append(dialog);
     blackout.classList.add('leaving');
     dialog.showModal();
+    document.body.dispatchEvent(new Event('dream-change'));
     frame.focus();
   }
   portrait.addEventListener('click', event => {

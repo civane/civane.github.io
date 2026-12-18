@@ -1,0 +1,68 @@
+/* Override the homepage's own fade-in while the viewfinder is on screen. */
+#shutter ~ main #home .topbar {opacity:var(--nav-opacity,0) !important}
+@media screen and (prefers-reduced-motion:no-preference) {
+  body:not(.is-revealed) > main:first-child {animation:waitForCamera 1s step-end}
+  @keyframes waitForCamera {from {visibility:hidden} to {visibility:visible}}
+}
+/* The viewfinder and the darkroom curtain live on separate layers. */
+html:has(#shutter) { overflow:hidden; scroll-behavior:auto }
+#shutter {
+  --brass:#ebc680;
+  --paper:#faefd4;
+  --pad:clamp(20px,4.5vmin,65px);
+  position:fixed; inset:0; z-index:11000; isolation:isolate;
+  background:none; overflow:hidden; color:var(--paper); cursor:pointer;
+  font:500 clamp(10px,1.36vmin,15px)/1.2 "DM Mono","Courier New",monospace;
+  letter-spacing:.13em; user-select:none; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+#shutter .curtain, #shutter .exposure, #shutter .grain-film, #shutter .finder {
+  position:absolute; inset:0; pointer-events:none;
+}
+#shutter .curtain {
+  background:radial-gradient(ellipse 67% 63% at 38% 36%,#20170e 0%,#0e0c09 52%,#050505 100%);
+}
+#shutter .grain-film {
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  opacity:.064;
+}
+#shutter .dust {position:absolute; inset:0; width:100%; height:100%; opacity:.72}
+#shutter .photographer {
+  position:absolute; right:8%; bottom:8%;
+  width:min(12.5vw,12.5svh,147.5px); overflow:visible; pointer-events:none;
+  color:#f3ce86; filter:drop-shadow(0 0 4px #e99e3020);
+}
+#shutter .exposure {
+  mix-blend-mode:screen; opacity:0;
+  background:radial-gradient(circle at var(--fx) var(--fy),#fffde9 0%,#ffeaadab 3%,#e6a35042 11%,transparent 35%),
+    conic-gradient(from calc(270deg + var(--tilt)) at var(--fx) var(--fy),#fedb8e33, transparent 22deg,transparent 338deg,#fedb8e33);
+}
+#shutter .constellation {position:absolute;left:35%;top:29%;width:min(34vw,53svh);transform:translate(-50%,-50%);color:#f6d18c;overflow:visible}
+#shutter .gleam {animation:spark 2.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+#shutter .finder {inset:var(--pad);color:var(--brass)}
+#shutter .bracket {
+  position:absolute; width:clamp(24px,4.7vmin,54px);aspect-ratio:1;
+  border:solid currentColor;border-width:1.5px 0 0 1.5px; opacity:.74
+}
+#shutter .bracket:nth-child(2) {right:0;transform:scaleX(-1)}
+#shutter .bracket:nth-child(3) {right:0;bottom:0;transform:scale(-1)}
+#shutter .bracket:nth-child(4) {left:0;bottom:0;transform:scaleY(-1)}
+#shutter button {
+  position:absolute; bottom:calc(var(--pad) * 1.6); left:50%; transform:translateX(-50%);
+  color:var(--paper); font:inherit; text-transform:uppercase; letter-spacing:.24em;
+  border:none; background:none; cursor:pointer; padding:16px; white-space:nowrap;
+}
+#shutter button:hover {color:var(--brass)}
+#shutter button:focus-visible {outline:1px solid var(--brass);outline-offset:2px}
+#shutter:not(.exposing) .skip:not(:focus-visible) {opacity:0;pointer-events:none}
+#shutter:not(.exposing) .skip:focus-visible {bottom:auto;top:var(--pad)}
+@keyframes spark {from{opacity:.45;transform:scale(.7)}to{opacity:1;transform:scale(1.03)}}
+@media(max-width:640px) {
+  #shutter .constellation {width:52vw;left:26%;top:35%}
+  #shutter .photographer {width:min(17.5vw,12svh);bottom:10%;right:9%}
+}
+@media(max-height:480px) {
+  #shutter .photographer {width:14.5svh;bottom:10%}
+  #shutter button {bottom:var(--pad)}
+}
+@media print { #shutter {display:none} }

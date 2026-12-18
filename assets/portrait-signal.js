@@ -32,6 +32,7 @@
   }
   const observer = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
+    if (!inView) ring.pause();
     draw();
   });
   observer.observe(portrait);
@@ -45,28 +46,70 @@
   document.body.addEventListener('portrait-enter', enter, {once:true});
   if (document.body.classList.contains('is-revealed')) enter();
 
-  function pickUp(event) {
-    if (answer.hidden || event.button !== 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    window.removeEventListener('click', pickUp, true);
-    const ring = document.getElementById('call-ring');
+  // Only answering the receiver starts the greeting and soundtrack.
+  const ring = document.getElementById('call-ring');
+  // The two greetings and music fade are mixed together for consistent mobile playback.
+  const music = document.getElementById('call-audio');
+  const toggle = document.getElementById('call-sound');
+  let enabled = false, onPage = true, rings = 0;
+
+  function syncSound() {
+    toggle.title = enabled ? 'Pause audio' : 'Play audio';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.dataset.playing = String(enabled);
+    if (!enabled || !onPage || document.hidden || document.querySelector('.dream-screen[open]')) {
+      music.pause();
+      return;
+    }
+    music.play().catch(error => {
+      if (error.name === 'AbortError') return;
+      enabled = false;
+      syncSound();
+    });
+  }
+
+  music.addEventListener('ended', () => {
+    enabled = false;
+    syncSound();
+  });
+  toggle.addEventListener('click', () => {
+    enabled = !enabled;
+    if (enabled && music.ended) music.currentTime = 0;
+    syncSound();
+  });
+
+  // Don't leave the call ringing while a visitor reads the rest of the page.
+  ring.addEventListener('ended', () => {
+    if (++rings < 3 && !answer.hidden && !document.hidden && inView) ring.play().catch(()=>{});
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ring.pause();
+    syncSound();
+  });
+  window.addEventListener('pagehide', () => { onPage = false; syncSound(); });
+  window.addEventListener('pageshow', () => { onPage = true; syncSound(); });
+  document.body.addEventListener('dream-change', syncSound);
+
+  answer.addEventListener('click', () => {
+    if (answer.hidden) return;
     ring.dataset.status = 'answered';
     ring.pause();
     ring.currentTime = 0;
     answer.hidden = true;
     snow.classList.add('answered');
+    toggle.hidden = false;
+    enabled = true;
+    syncSound();
     setTimeout(() => {
       finished = true;
       observer.disconnect();
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange',draw);
-      motion.removeEventListener('change',draw);
+      document.removeEventListener('visibilitychange', draw);
+      motion.removeEventListener('change', draw);
       snow.remove();
       portrait.href = destination;
       portrait.removeAttribute('aria-disabled');
-      portrait.focus({preventScroll:true});
+      if (document.activeElement === document.body) portrait.focus({preventScroll:true});
     }, motion.matches ? 0 : 1650);
-  }
-  window.addEventListener('click', pickUp, true);
+  });
 })();
